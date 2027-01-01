@@ -237,10 +237,8 @@ function formatComment(
 function buildReleaseUrl(repositoryUrl: string | undefined, gitTag: string): string | null {
   if (!repositoryUrl || !gitTag) return null;
 
-  // Parse GitHub URL (supports various formats)
-  const match = repositoryUrl.match(/github\.com[/:]([^/]+)\/([^/.]+)/);
-  if (!match) return null;
+  const parsed = parseGitHubUrl(repositoryUrl);
+  if (!parsed) return null;
 
-  const [, owner, repo] = match;
-  return `https://github.com/${owner}/${repo}/releases/tag/${gitTag}`;
+  return `https://github.com/${parsed.owner}/${parsed.repo}/releases/tag/${gitTag}`;
 }

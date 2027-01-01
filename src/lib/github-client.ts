@@ -125,17 +125,6 @@ export function parseGitHubUrl(url: string): { owner: string; repo: string } | n
   // https://github.com/owner/repo
   // git@github.com:owner/repo.git
   // git+https://github.com/owner/repo.git
-  const patterns = [
-    /github\.com[/:]([^/]+)\/([^/.]+)(?:\.git)?/,
-    /github\.com[/:]([^/]+)\/([^/]+)/,
-  ];
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) {
-      return { owner: match[1], repo: match[2].replace(/\.git$/, '') };
-    }
-  }
-
-  return null;
+  const match = url.match(/github\.com[/:]([^/]+)\/([^/?#]+?)(?:\.git)?(?:[/?#]|$)/);
+  return match ? { owner: match[1], repo: match[2] } : null;
 }

@@ -23,6 +23,17 @@ describe('github-client', () => {
       expect(result).toEqual({ owner: 'owner', repo: 'repo' });
     });
 
+    test.each([
+      'https://github.com/acme/site.js',
+      'https://github.com/acme/site.js/',
+      'https://github.com/acme/site.js.git',
+      'https://github.com/acme/site.js/tree/main',
+      'git+https://github.com/acme/site.js.git',
+      'git@github.com:acme/site.js.git',
+    ])('keeps dots in the repository name: %s', (url) => {
+      expect(parseGitHubUrl(url)).toEqual({ owner: 'acme', repo: 'site.js' });
+    });
+
     test('returns null for empty URL', () => {
       const result = parseGitHubUrl('');
       expect(result).toBeNull();
