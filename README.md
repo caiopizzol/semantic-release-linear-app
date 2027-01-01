@@ -44,7 +44,7 @@ ENG-789
 | `teamKeys` | `[]` | Team keys to filter (e.g., `["ENG"]`) |
 | `labelPrefix` | `"v"` | Prefix for version labels |
 | `packageName` | `null` | Package name for monorepos (e.g., `"superdoc"` creates `superdoc-v1.0.0`) |
-| `removeOldLabels` | `true` | Remove previous version labels |
+| `removeOldLabels` | `true` | Remove previous version labels: the label prefix followed by a full version, such as `v1.2.3` or `v1.2.3-beta.1` |
 | `addComment` | `false` | Add release comment to issues |
 | `commentTemplate` | See below | Custom comment template with placeholders |
 | `dryRun` | `false` | Preview without making changes |

@@ -7,6 +7,12 @@ interface GraphQLResponse<T> {
 }
 
 /**
+ * Versions semantic-release can produce: X.Y.Z, or X.Y.Z-<id>.N for prereleases.
+ * Narrower than semver on purpose, so a team's own label such as "v1.0.0-blocker" is kept.
+ */
+const RELEASE_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+\.\d+)?$/;
+
+/**
  * Linear API client for GraphQL operations
  */
 export class LinearClient {
@@ -121,7 +127,7 @@ export class LinearClient {
   }
 
   /**
-   * Get issue by identifier
+   * Get issue by identifier, or null if it does not exist
    */
   async getIssue(identifier: string): Promise<LinearIssue | null> {
     const query = `
@@ -145,9 +151,9 @@ export class LinearClient {
         identifier,
       });
       return data.issue;
-    } catch {
-      // Issue might not exist, return null
-      return null;
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('Entity not found: Issue')) return null;
+      throw error;
     }
   }
 
@@ -155,19 +161,12 @@ export class LinearClient {
    * Add label to issue (preserves existing labels)
    */
   async addLabelToIssue(issueId: string, labelId: string): Promise<LinearIssue> {
-    // Fetch current issue to get existing labels
     const issue = await this.getIssue(issueId);
-    const existingLabelIds = issue?.labels.nodes.map((l) => l.id) ?? [];
-
-    // Combine existing labels with new label (avoid duplicates)
-    const allLabelIds = [...new Set([...existingLabelIds, labelId])];
+    if (issue?.labels.nodes.some((label) => label.id === labelId)) return issue;
 
     const mutation = `
-      mutation AddLabel($issueId: String!, $labelIds: [String!]!) {
-        issueUpdate(
-          id: $issueId,
-          input: { labelIds: $labelIds }
-        ) {
+      mutation AddLabel($issueId: String!, $labelId: String!) {
+        issueAddLabel(id: $issueId, labelId: $labelId) {
           issue {
             id
             identifier
@@ -184,20 +183,23 @@ export class LinearClient {
     `;
 
     const data = await this.query<{
-      issueUpdate: { issue: LinearIssue };
-    }>(mutation, { issueId, labelIds: allLabelIds });
+      issueAddLabel: { issue: LinearIssue };
+    }>(mutation, { issueId, labelId });
 
-    return data.issueUpdate.issue;
+    return data.issueAddLabel.issue;
   }
 
   /**
-   * Remove old version labels from issue
+   * Remove old version labels from issue (the prefix followed by a release version)
    */
   async removeVersionLabels(issueId: string, labelPrefix: string): Promise<LinearIssue | null> {
     const issue = await this.getIssue(issueId);
     if (!issue) return null;
 
-    const versionLabels = issue.labels.nodes.filter((label) => label.name.startsWith(labelPrefix));
+    const versionLabels = issue.labels.nodes.filter(
+      ({ name }) =>
+        name.startsWith(labelPrefix) && RELEASE_VERSION.test(name.slice(labelPrefix.length)),
+    );
 
     if (versionLabels.length === 0) return issue;
 
