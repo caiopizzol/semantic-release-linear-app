@@ -8,9 +8,10 @@ interface GraphQLResponse<T> {
 
 /**
  * Versions semantic-release can produce: X.Y.Z, or X.Y.Z-<id>.N for prereleases.
- * Narrower than semver on purpose, so a team's own label such as "v1.0.0-blocker" is kept.
+ * Narrower than semver on purpose, so a team's own label such as "v1.0.0-blocker" or "v2026.01.05" is kept.
  */
-const RELEASE_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+\.\d+)?$/;
+const RELEASE_VERSION =
+  /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+\.(?:0|[1-9]\d*))?$/;
 
 /**
  * Linear API client for GraphQL operations
