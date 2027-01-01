@@ -32,7 +32,8 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          # npm trusted publishing needs npm 11.5.1 or later, and Node 22 ships npm 10.
+          node-version: 24
           cache: "pnpm"
           registry-url: "https://registry.npmjs.org"
 
@@ -46,7 +47,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LINEAR_TOKEN: ${{ secrets.LINEAR_TOKEN }}
         run: |
-          pnpm dlx semantic-release
+          pnpm exec semantic-release
 
       - name: Sync stable back to main
         if: github.ref == 'refs/heads/stable'
